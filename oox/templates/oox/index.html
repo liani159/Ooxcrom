@@ -1,0 +1,88 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'oox/style.css' %}">
+    <title>Ooxcrom</title>
+</head>
+<body>
+    <header id="myheader">
+        <nav class="navbar bg-body-tertiary">
+            <div class="container-fluid">
+                <a class="title" href="{% url 'oox:home' %}">Ooxcrom</a>
+                <ul class="auth_link">
+                    {% if user.is_authenticated %}
+                        <li class="username">Hello, {{ user.username }}</li>
+                        <li><a href="{% url 'oox:logout' %}">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'oox:login' %}">Login</a></li>
+                        <li><a href="{% url 'oox:signup' %}">Register</a></li>
+                    {% endif %}
+                </ul>
+
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="upload">
+            <p>Upload your PDF</p>
+
+            <form method="post" enctype="multipart/form-data" id="upload-form">
+                {% csrf_token %}
+                {{ upload_form.file }}
+
+                <div id="drop-zone">
+                    <p>Drag & drop a PDF here<br>or click to select</p>
+                </div>
+
+                <!-- 👇 PREVIEW DU FICHIER -->
+                <div id="pdf-preview" class="pdf-preview"></div>
+                
+                <button type="submit" name="action" value="upload" class="btn btn-primary mt-3">
+                    Upload
+                </button>
+            </form>
+        </div>
+
+        <div class="result_prompt">
+            <p>Résultats :</p>
+            
+            {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            {% if message %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endif %}
+
+            {% if answer %}
+                <div class="card p-3">
+                    <p><strong>Question :</strong> {{ question }}</p>
+                    <p><strong>Réponse :</strong> {{ answer }}</p>
+                </div>
+            {% endif %}
+        </div>
+        <div class="prompt_input">
+        <form method="post" id="question-form">
+            {% csrf_token %}
+            <input type="text" name="question" placeholder="Ask for something">
+            <button type="submit" name="action" value="ask" class="btn btn-primary">Ask</button>
+        </form>
+    </div>
+    </main>
+
+
+    <footer>
+        <p>All rirhts reserved to Ooxcrom </p>
+    </footer>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+    <script src="{% static 'oox/script.js' %}"></script>
+</body>
+</html>
